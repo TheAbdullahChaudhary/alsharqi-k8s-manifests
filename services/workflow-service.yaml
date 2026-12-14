@@ -33,17 +33,39 @@ spec:
             valueFrom:
               fieldRef:
                 fieldPath: metadata.namespace
+          # UPDATED: truststore password for the JDBC URL placeholder ${RDS_TRUSTSTORE_PASSWORD}
+          - name: RDS_TRUSTSTORE_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: rds-truststore-v2
+                key: password
         ports:
         - containerPort: 9900
           name: http
           protocol: TCP
+        # UPDATED: only mark Ready once the app is serving (it opens the DB connection at startup),
+        # so a bad DB/TLS config can never replace a working pod.
+        readinessProbe:
+          tcpSocket:
+            port: 9900
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          failureThreshold: 30
         volumeMounts:
         - name: log-path
           mountPath: /var/log/als
+        # UPDATED: RDS truststore used by the JDBC URL (trustCertificateKeyStoreUrl)
+        - name: rds-truststore-v2
+          mountPath: /etc/rds-ts
+          readOnly: true
       volumes:
       - name: log-path
         hostPath:
           path: /var/log/als
+      # UPDATED: RDS truststore (public AWS CA bundle, Secret rds-truststore-v2)
+      - name: rds-truststore-v2
+        secret:
+          secretName: rds-truststore-v2
 
 # service type ClusterIP
 ---
