@@ -33,6 +33,15 @@ spec:
             valueFrom:
               fieldRef:
                 fieldPath: metadata.namespace
+          # UPDATED: read the PKCS12 truststore password from the EKS Secret
+          - name: RDS_TRUSTSTORE_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: rds-truststore
+                key: password
+          # UPDATED: configure Java Connector/J to verify RDS using the mounted truststore
+          - name: JAVA_TOOL_OPTIONS
+            value: "-Djavax.net.ssl.trustStore=/etc/rds/rds-truststore.p12 -Djavax.net.ssl.trustStorePassword=$(RDS_TRUSTSTORE_PASSWORD) -Djavax.net.ssl.trustStoreType=PKCS12"
         ports:
         - containerPort: 9199
           name: http
@@ -40,10 +49,18 @@ spec:
         volumeMounts:
         - name: log-path
           mountPath: /var/log/als
+        # UPDATED: mount the RDS PKCS12 truststore Secret
+        - name: rds-truststore
+          mountPath: /etc/rds
+          readOnly: true
       volumes:
       - name: log-path
         hostPath:
           path: /var/log/als
+      # UPDATED: Secret-backed Java truststore volume
+      - name: rds-truststore
+        secret:
+          secretName: rds-truststore
 
 # service type ClusterIP
 ---
