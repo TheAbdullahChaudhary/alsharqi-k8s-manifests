@@ -33,6 +33,12 @@ spec:
             valueFrom:
               fieldRef:
                 fieldPath: metadata.namespace
+          # UPDATED: truststore password for the JDBC URL placeholder ${RDS_TRUSTSTORE_PASSWORD}
+          - name: RDS_TRUSTSTORE_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: rds-truststore-v2
+                key: password
         ports:
         - containerPort: 9199
           name: http
@@ -54,6 +60,10 @@ spec:
         - name: rds-truststore
           mountPath: /etc/rds
           readOnly: true
+        # UPDATED: strong-password truststore (v2), used by the JDBC URL
+        - name: rds-truststore-v2
+          mountPath: /etc/rds-ts
+          readOnly: true
       volumes:
       - name: log-path
         hostPath:
@@ -62,6 +72,9 @@ spec:
       - name: rds-truststore
         secret:
           secretName: rds-truststore
+      - name: rds-truststore-v2
+        secret:
+          secretName: rds-truststore-v2
 
 # service type ClusterIP
 ---
