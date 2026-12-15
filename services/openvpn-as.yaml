@@ -117,8 +117,17 @@ spec:
       port: 1194
       targetPort: 1194
       protocol: UDP
+    # Admin / client web UI made public on request (https://openvpn.alsharqi.co/admin).
+    - name: https
+      port: 443
+      targetPort: 443
+      protocol: TCP
+    - name: admin
+      port: 943
+      targetPort: 943
+      protocol: TCP
 ---
-# Private: admin and web UI, reachable only inside the cluster / via kubectl port-forward.
+# Private: admin and web UI inside the cluster / via kubectl port-forward.
 apiVersion: v1
 kind: Service
 metadata:
