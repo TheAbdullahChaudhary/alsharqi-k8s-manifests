@@ -108,6 +108,13 @@ metadata:
     # UDP targets need a TCP health check; use the pod's TCP port 443.
     service.beta.kubernetes.io/aws-load-balancer-healthcheck-protocol: tcp
     service.beta.kubernetes.io/aws-load-balancer-healthcheck-port: "443"
+    # Trusted certificate for the admin page: the wildcard *.alsharqi.co from ACM (ap-southeast-1) is
+    # presented by the load balancer on 943 only. Port 443 stays plain TCP passthrough so the OpenVPN TCP
+    # fallback keeps working. The load balancer re-encrypts to the pod (self-signed inside).
+    service.beta.kubernetes.io/aws-load-balancer-ssl-cert: arn:aws:acm:ap-southeast-1:218828204349:certificate/7d08d295-aed9-48df-a9f2-bf4c79f89c4a
+    service.beta.kubernetes.io/aws-load-balancer-ssl-ports: "943"
+    service.beta.kubernetes.io/aws-load-balancer-backend-protocol: ssl
+    service.beta.kubernetes.io/aws-load-balancer-ssl-negotiation-policy: ELBSecurityPolicy-TLS13-1-2-2021-06
 spec:
   type: LoadBalancer
   selector:
